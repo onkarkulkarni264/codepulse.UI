@@ -20,6 +20,13 @@
                 </div>
             </form>
 
+            <div *ngIf="googleEnabled" class="mt-4">
+                <div class="text-center text-muted mb-3">or</div>
+                <div id="google-btn" class="d-flex justify-content-center"></div>
+                <p class="text-muted small text-center mt-2 mb-0">
+                    Sign in or sign up with Google.
+                </p>
+            </div>
         </div>
     </div>
 </div>
