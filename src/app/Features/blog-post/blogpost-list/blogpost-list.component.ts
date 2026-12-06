@@ -2,6 +2,7 @@ import { Component, OnInit, ViewChild, TemplateRef } from '@angular/core';
 import { BlogPostService } from '../services/blog-post.service';
 import { Observable } from 'rxjs';
 import { BlogPost } from '../models/blog-post.model';
+import { BlogPostStats } from '../models/blog-engagement.model';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ToastrService } from 'ngx-toastr';
 
@@ -12,6 +13,7 @@ import { ToastrService } from 'ngx-toastr';
 })
 export class BlogpostListComponent implements OnInit {
   $blogposts?: Observable<BlogPost[]>;
+  stats?: BlogPostStats;
   @ViewChild('deleteConfirmModal') deleteConfirmModal!: TemplateRef<any>;
 
   currentSearchText: string = '';
@@ -22,18 +24,39 @@ export class BlogpostListComponent implements OnInit {
   currentPage: number = 1;
   pageSize: number = 5;
 
-  constructor(private blogPostservicse: BlogPostService, private modalService: NgbModal
-    , private toastr: ToastrService
-  ) {
-
-  }
+  constructor(
+    private blogPostservicse: BlogPostService,
+    private modalService: NgbModal,
+    private toastr: ToastrService
+  ) {}
 
   ngOnInit(): void {
-    this.blogPostservicse.getBlogPostCount().subscribe({
+    this.loadStats();
+    this.loadPosts();
+  }
+
+  private loadStats(): void {
+    this.blogPostservicse.getBlogPostStats().subscribe({
+      next: (stats) => {
+        this.stats = stats;
+      }
+    });
+  }
+
+  private loadPosts(): void {
+    this.blogPostservicse.getBlogPostCount(this.currentSearchText, undefined, true).subscribe({
       next: (response) => {
         this.blogpostCount = response;
         this.totalPages = Math.ceil((this.blogpostCount ?? 0) / this.pageSize);
-        this.$blogposts = this.blogPostservicse.getAllBlogPosts(undefined, undefined, undefined, this.currentPage, this.pageSize);
+        this.$blogposts = this.blogPostservicse.getAllBlogPosts(
+          this.currentSearchText,
+          this.sortBy,
+          this.sortDirection,
+          this.currentPage,
+          this.pageSize,
+          undefined,
+          true
+        );
       }
     });
   }
@@ -46,61 +69,87 @@ export class BlogpostListComponent implements OnInit {
     return pages;
   }
 
-  PreviousPage() {
+  PreviousPage(): void {
     if (this.currentPage > 1) {
       this.currentPage--;
-      this.$blogposts = this.blogPostservicse.getAllBlogPosts(this.currentSearchText, this.sortBy, this.sortDirection, this.currentPage, this.pageSize);
+      this.$blogposts = this.blogPostservicse.getAllBlogPosts(
+        this.currentSearchText,
+        this.sortBy,
+        this.sortDirection,
+        this.currentPage,
+        this.pageSize,
+        undefined,
+        true
+      );
     }
   }
 
-  NextPage() {
+  NextPage(): void {
     if (this.currentPage < this.totalPages) {
       this.currentPage++;
-      this.$blogposts = this.blogPostservicse.getAllBlogPosts(this.currentSearchText, this.sortBy, this.sortDirection, this.currentPage, this.pageSize);
+      this.$blogposts = this.blogPostservicse.getAllBlogPosts(
+        this.currentSearchText,
+        this.sortBy,
+        this.sortDirection,
+        this.currentPage,
+        this.pageSize,
+        undefined,
+        true
+      );
     }
   }
 
-  GoToPage(page: number) {
+  GoToPage(page: number): void {
     this.currentPage = page;
-    this.$blogposts = this.blogPostservicse.getAllBlogPosts(this.currentSearchText, this.sortBy, this.sortDirection, this.currentPage, this.pageSize);
+    this.$blogposts = this.blogPostservicse.getAllBlogPosts(
+      this.currentSearchText,
+      this.sortBy,
+      this.sortDirection,
+      this.currentPage,
+      this.pageSize,
+      undefined,
+      true
+    );
   }
 
   SearchBlogPosts(searchText: string): void {
     this.currentSearchText = searchText;
     this.currentPage = 1;
-    this.blogPostservicse.getBlogPostCount(searchText).subscribe({
-      next: (response) => {
-        this.blogpostCount = response;
-        this.totalPages = Math.ceil((this.blogpostCount ?? 0) / this.pageSize);
-        this.$blogposts = this.blogPostservicse.getAllBlogPosts(searchText, this.sortBy, this.sortDirection, this.currentPage, this.pageSize);
-      }
-    });
+    this.loadPosts();
   }
 
   SortBlogPosts(sortBy: string, sortDirection: string): void {
     this.sortBy = sortBy;
     this.sortDirection = sortDirection;
-    this.$blogposts = this.blogPostservicse.getAllBlogPosts(this.currentSearchText, this.sortBy, this.sortDirection);
+    this.currentPage = 1;
+    this.$blogposts = this.blogPostservicse.getAllBlogPosts(
+      this.currentSearchText,
+      this.sortBy,
+      this.sortDirection,
+      this.currentPage,
+      this.pageSize,
+      undefined,
+      true
+    );
   }
 
-  deleteBlogPost(id: string) {
+  deleteBlogPost(id: string): void {
     this.modalService.open(this.deleteConfirmModal).result.then(
       (result) => {
-        console.log('Modal result:', result);
         if (result === 'yes') {
           this.blogPostservicse.deleteBlogPost(id).subscribe({
-            next: (response) => {
-              this.$blogposts = this.blogPostservicse.getAllBlogPosts(this.currentSearchText, this.sortBy, this.sortDirection, this.currentPage, this.pageSize);
+            next: () => {
+              this.loadStats();
+              this.loadPosts();
               this.toastr.success('Blog Post deleted successfully!');
             },
-            error: (error) => {
+            error: () => {
               this.toastr.error('Error deleting Blog Post!');
             }
           });
         }
       },
-      (reason) => {
-      }
+      () => {}
     );
   }
 }

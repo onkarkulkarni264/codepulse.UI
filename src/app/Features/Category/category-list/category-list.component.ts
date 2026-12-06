@@ -81,6 +81,7 @@ export class CategoryListComponent implements OnInit {
   SortCategories(sortBy: string, sortDirection: string): void {
     this.sortBy = sortBy;
     this.sortDirection = sortDirection;
-    this.categories$ = this.categoryservise.getallcategories(this.currentSearchText, this.sortBy, this.sortDirection);
+    this.currentPage = 1;
+    this.categories$ = this.categoryservise.getallcategories(this.currentSearchText, this.sortBy, this.sortDirection, this.currentPage, this.pageSize);
   }
 }

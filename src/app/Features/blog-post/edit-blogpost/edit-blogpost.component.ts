@@ -54,7 +54,7 @@ export class EditBlogpostComponent implements OnInit,OnDestroy  {
         }
         this.imageSelectorSubscription = this.imageService.onSelectImage().subscribe({
           next: (image) => {
-            if(this.model) {
+            if(this.model && image.url) {
               this.model.featuredImageURL = image.url;
               this.isImageSelectorOpen = false;
             }
@@ -78,8 +78,12 @@ export class EditBlogpostComponent implements OnInit,OnDestroy  {
         Categories: this.selectedCategories ?? []
       };
       this.updateBlogPostSubscription=this.blogpostservice.updateBlogPostById(this.id, updateBlogPost).subscribe({
-        next: (response: BlogPost) => {
+        next: () => {
+          this.toastr.success('Blog Post updated successfully!');
           this.router.navigateByUrl('/admin/blogposts');
+        },
+        error: () => {
+          this.toastr.error('Failed to update blog post.');
         }
      });
     }

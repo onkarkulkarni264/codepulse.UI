@@ -1,4 +1,5 @@
 import { Component, AfterViewInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { loginrequest } from '../models/login-request';
 import { AuthService } from '../Services/auth.service';
 
@@ -8,17 +9,20 @@ import { AuthService } from '../Services/auth.service';
   styleUrls: ['./login.component.css']
 })
 export class LoginComponent implements AfterViewInit {
-  model: loginrequest;
+  model: loginrequest = {
+    email: '',
+    password: ''
+  };
   errorMessage: string = '';
   googleEnabled = false;
+  isSubmitting = false;
+  returnUrl: string = '/';
 
   constructor(
-    private authService: AuthService
+    private authService: AuthService,
+    private route: ActivatedRoute
   ) {
-    this.model = {
-      email: '',
-      password: ''
-    };
+    this.returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/';
   }
 
   ngAfterViewInit(): void {
@@ -35,11 +39,19 @@ export class LoginComponent implements AfterViewInit {
 
   onFormSubmit(): void {
     this.errorMessage = '';
+    if (!this.model.email.trim() || !this.model.password) {
+      this.errorMessage = 'Please enter your email and password.';
+      return;
+    }
+
+    this.isSubmitting = true;
     this.authService.login(this.model).subscribe({
       next: (response) => {
-        this.authService.handleAuthResponse(response);
+        this.isSubmitting = false;
+        this.authService.handleAuthResponse(response, this.returnUrl);
       },
       error: (err) => {
+        this.isSubmitting = false;
         this.errorMessage = this.extractErrorMessage(err);
       }
     });
@@ -80,7 +92,7 @@ export class LoginComponent implements AfterViewInit {
     this.errorMessage = '';
     this.authService.googleLogin(credential).subscribe({
       next: (response) => {
-        this.authService.handleAuthResponse(response);
+        this.authService.handleAuthResponse(response, this.returnUrl);
       },
       error: (err) => {
         this.errorMessage = this.extractErrorMessage(err);

@@ -1,38 +1,174 @@
-<div class="container home-container">
-  <div class="my-5">
-    <div class="row align-items-stretch">
-        <ng-container *ngIf="blogposts$ | async as blogs; else loading">
-            <ng-container *ngIf="blogs && blogs.length; else emptyState">
-                <div class="col-12 mb-3 col-md-4" *ngFor="let blog of blogs">
-                    <div class="card h-100">
-                        <img [src]="blog.featuredImageURL" class="card-img-top" alt="{{blog.title}}">
-                        <div class="card-body d-flex flex-column">
-                            <h5 class="card-title">{{blog.title}}</h5>
-                            <p class="card-text">{{blog.shortDescription}}</p>
-                            <span class="d-flex align-items-end" style="flex: 1">
-                                <a [routerLink]="['/blog', blog.urlHandle]" class="btn btn-primary mt-auto">Read More</a>
-                            </span>
-                        </div>
-                    </div>
-                </div>
-            </ng-container>
-        </ng-container>
-
-        <ng-template #loading>
-            <div class="loader-overlay">
-                <div class="loader" role="status" aria-label="Loading blog posts">
-                    <div class="dot"></div>
-                    <div class="dot"></div>
-                    <div class="dot"></div>
-                </div>
-            </div>
-        </ng-template>
-
-        <ng-template #emptyState>
-            <div class="col-12 text-center py-5">
-                <p class="text-muted">No blog posts found.</p>
-            </div>
-        </ng-template>
+<div class="bg-white border-bottom">
+  <div class="container py-4">
+    <div class="row align-items-center g-3">
+      <div class="col-lg-7">
+        <h1 class="h3 fw-bold text-dark mb-1">Engineering &amp; Tech Articles</h1>
+        <p class="text-muted mb-0">Practical guides, architecture notes, and developer tutorials.</p>
+      </div>
+      <div class="col-lg-5">
+        <div class="input-group">
+          <span class="input-group-text bg-white border-end-0 text-muted">
+            <i class="bi bi-search"></i>
+          </span>
+          <input
+            type="text"
+            class="form-control border-start-0"
+            placeholder="Search articles by title, topic, or author..."
+            [value]="currentSearchText"
+            (input)="onSearchInput($any($event.target).value)"
+            (keyup.enter)="searchImmediate($any($event.target).value)"
+          />
+          <button
+            *ngIf="currentSearchText"
+            type="button"
+            class="btn btn-outline-secondary"
+            (click)="clearFilters()"
+            title="Clear search"
+          >
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
+</div>
+
+<div class="container py-4 home-container">
+  <!-- Filter & Sort Bar -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+      <button
+        type="button"
+        class="btn btn-sm category-pill"
+        [ngClass]="selectedCategory === '' ? 'btn-primary' : 'btn-outline-secondary bg-white text-dark'"
+        (click)="selectCategory('')"
+      >
+        All
+      </button>
+      <ng-container *ngIf="categories$ | async as categories">
+        <button
+          *ngFor="let category of categories"
+          type="button"
+          class="btn btn-sm category-pill"
+          [ngClass]="selectedCategory === category.urlHandle ? 'btn-primary' : 'btn-outline-secondary bg-white text-dark'"
+          (click)="selectCategory(category.urlHandle)"
+        >
+          {{ category.name }}
+        </button>
+      </ng-container>
+    </div>
+
+    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+      <label for="sortSelect" class="small text-muted mb-0 text-nowrap">Sort by:</label>
+      <select
+        id="sortSelect"
+        class="form-select form-select-sm bg-white"
+        style="width: auto;"
+        [ngModel]="selectedSort"
+        (ngModelChange)="onSortChange($event)"
+      >
+        <option value="newest">Newest First</option>
+        <option value="oldest">Oldest First</option>
+        <option value="popular">Most Viewed</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Posts Grid -->
+  <ng-container *ngIf="blogposts$ | async as blogs; else loading">
+    <ng-container *ngIf="blogs.length > 0; else emptyState">
+      <div class="row g-4">
+        <div class="col-12 col-md-6 col-lg-4" *ngFor="let blog of blogs">
+          <article class="card h-100 post-card">
+            <a [routerLink]="['/blog', blog.urlHandle]" class="post-image-wrap d-block bg-light">
+              <img
+                [src]="blog.featuredImageURL"
+                class="card-img-top post-card-img"
+                [alt]="blog.title"
+                (error)="onImageError($event)"
+              />
+            </a>
+
+            <div class="card-body d-flex flex-column p-3 p-sm-4">
+              <div *ngIf="blog.categories && blog.categories.length" class="d-flex flex-wrap gap-1 mb-2">
+                <button
+                  type="button"
+                  *ngFor="let category of blog.categories"
+                  class="badge badge-category rounded-pill px-2 py-1 border-0"
+                  (click)="selectCategory(category.urlHandle)"
+                >
+                  {{ category.name }}
+                </button>
+              </div>
+
+              <h2 class="h5 card-title fw-semibold mb-2">
+                <a [routerLink]="['/blog', blog.urlHandle]" class="text-dark text-decoration-none post-title-link">
+                  {{ blog.title }}
+                </a>
+              </h2>
+
+              <p class="card-text text-muted small post-excerpt mb-3">
+                {{ blog.shortDescription }}
+              </p>
+
+              <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center small text-muted">
+                <div>
+                  <span class="fw-medium text-dark">{{ blog.auther }}</span>
+                  <span class="mx-1">&middot;</span>
+                  <span>{{ blog.publishedDate | date:'dd MMM yyyy' }}</span>
+                </div>
+                <div class="d-flex align-items-center gap-2 text-nowrap">
+                  <span title="Views"><i class="bi bi-eye me-1"></i>{{ blog.viewCount ?? 0 }}</span>
+                  <span title="Likes"><i class="bi bi-hand-thumbs-up me-1"></i>{{ blog.likesCount ?? 0 }}</span>
+                  <span title="Comments"><i class="bi bi-chat me-1"></i>{{ blog.commentsCount ?? 0 }}</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </ng-container>
+  </ng-container>
+
+  <ng-template #loading>
+    <div class="d-flex flex-column align-items-center justify-content-center py-5">
+      <div class="spinner-border text-primary mb-2" role="status">
+        <span class="visually-hidden">Loading articles...</span>
+      </div>
+      <span class="small text-muted">Loading articles...</span>
+    </div>
+  </ng-template>
+
+  <ng-template #emptyState>
+    <div class="card border text-center py-5 px-3">
+      <div class="card-body">
+        <i class="bi bi-journal-text text-primary fs-2 mb-2 d-block"></i>
+        <h3 class="h5 fw-semibold mb-1">No articles found</h3>
+        <p class="text-muted small mb-3">Try adjusting your search query or selected category.</p>
+        <button
+          *ngIf="currentSearchText || selectedCategory"
+          type="button"
+          class="btn btn-sm btn-outline-primary"
+          (click)="clearFilters()"
+        >
+          Reset filters
+        </button>
+      </div>
+    </div>
+  </ng-template>
+
+  <!-- Pagination -->
+  <nav *ngIf="totalPages > 1" class="d-flex justify-content-center mt-5" aria-label="Blog pagination">
+    <ul class="pagination pagination-sm mb-0">
+      <li class="page-item" [class.disabled]="currentPage === 1">
+        <button type="button" class="page-link" (click)="previousPage()">Previous</button>
+      </li>
+      <li class="page-item" *ngFor="let p of getPages()" [class.active]="p === currentPage">
+        <button type="button" class="page-link" (click)="goToPage(p)">{{ p }}</button>
+      </li>
+      <li class="page-item" [class.disabled]="currentPage === totalPages">
+        <button type="button" class="page-link" (click)="nextPage()">Next</button>
+      </li>
+    </ul>
+  </nav>
 </div>

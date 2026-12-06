@@ -1,67 +1,111 @@
-<div class="container">
-    <h1 class="mt-3">Categories</h1>
-    <div class="d-flex justify-content-between mt-3">
-        <div class="d-flex">
-            <input type="searchText" class="form-control" placeholder="Search categories..." #searchInput
-                (keyup.enter)="SearchCatagories(searchInput.value)">
-            <button class="btn btn-primary ms-2" (click)="SearchCatagories(searchInput.value)">Search</button>
-        </div>
-        <a [routerLink]="['/admin/addcatagories/add']" class="btn btn-primary" style="margin-right: 50px;"> Add
-            Category</a>
+<div class="container py-4">
+  <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1">Categories</h1>
+      <p class="text-muted small mb-0">Organize articles into topic categories.</p>
     </div>
+    <a [routerLink]="['/admin/addcatagories/add']" class="btn btn-primary btn-sm px-3">
+      <i class="bi bi-plus-lg me-1"></i>Add Category
+    </a>
+  </div>
+
+  <div class="card border">
+    <div class="card-header bg-white py-3">
+      <div class="d-flex flex-column flex-sm-row gap-2 justify-content-between align-items-sm-center">
+        <div class="input-group input-group-sm" style="max-width: 340px;">
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Search categories..."
+            #searchInput
+            (keyup.enter)="SearchCatagories(searchInput.value)"
+          />
+          <button class="btn btn-primary" type="button" (click)="SearchCatagories(searchInput.value)">
+            Search
+          </button>
+        </div>
+        <span class="small text-muted" *ngIf="categoryCount !== null && categoryCount !== undefined">
+          {{ categoryCount }} {{ categoryCount === 1 ? 'category' : 'categories' }}
+        </span>
+      </div>
+    </div>
+
+    <ng-container *ngIf="categories$ | async as categorieslist">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>
+                Category Name
+                <span class="sort-arrows">
+                  <span
+                    class="sort-arrow"
+                    [class.active]="sortBy === 'Name' && sortDirection === 'asc'"
+                    (click)="SortCategories('Name', 'asc')"
+                    title="Sort Ascending"
+                  >&#9650;</span>
+                  <span
+                    class="sort-arrow"
+                    [class.active]="sortBy === 'Name' && sortDirection === 'desc'"
+                    (click)="SortCategories('Name', 'desc')"
+                    title="Sort Descending"
+                  >&#9660;</span>
+                </span>
+              </th>
+              <th>
+                URL Handle
+                <span class="sort-arrows">
+                  <span
+                    class="sort-arrow"
+                    [class.active]="sortBy === 'URLHandle' && sortDirection === 'asc'"
+                    (click)="SortCategories('URLHandle', 'asc')"
+                    title="Sort Ascending"
+                  >&#9650;</span>
+                  <span
+                    class="sort-arrow"
+                    [class.active]="sortBy === 'URLHandle' && sortDirection === 'desc'"
+                    (click)="SortCategories('URLHandle', 'desc')"
+                    title="Sort Descending"
+                  >&#9660;</span>
+                </span>
+              </th>
+              <th style="width: 110px;" class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="categorieslist.length === 0">
+              <td colspan="3" class="text-center text-muted py-4">No categories found.</td>
+            </tr>
+            <tr *ngFor="let category of categorieslist">
+              <td class="fw-medium">{{ category.name }}</td>
+              <td class="text-muted small"><code>{{ category.urlHandle }}</code></td>
+              <td class="text-end">
+                <a class="btn btn-sm btn-outline-primary" [routerLink]="['/admin/categories', category.id]">Edit</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card-footer bg-white d-flex justify-content-center py-3" *ngIf="totalPages > 1">
+        <nav aria-label="Categories pagination">
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item" [class.disabled]="currentPage === 1">
+              <button type="button" class="page-link" (click)="PreviousPage()">Previous</button>
+            </li>
+            <li
+              class="page-item"
+              *ngFor="let page of getPages()"
+              [class.active]="currentPage === page"
+            >
+              <button type="button" class="page-link" (click)="GoToPage(page)">{{ page }}</button>
+            </li>
+            <li class="page-item" [class.disabled]="currentPage === totalPages">
+              <button type="button" class="page-link" (click)="NextPage()">Next</button>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </ng-container>
+  </div>
 </div>
-<ng-container *ngIf="categories$ | async as categorieslist">
-    <div class="d-flex justify-content-center ">
-        <div class="table-responsive " style="width: 100%; max-width: 1291px; padding-right: 47px;">
-            <table class="table table-bordered table-striped mt-3">
-                <thead>
-                    <tr>
-                        <!-- <th>ID</th> -->
-                        <th>
-                            Category Name
-                            <span class="sort-arrows">
-                                <span class="sort-arrow" [class.active]="sortBy === 'Name' && sortDirection === 'asc'"
-                                    (click)="SortCategories('Name', 'asc')" title="Sort Ascending">▲</span>
-                                <span class="sort-arrow" [class.active]="sortBy === 'Name' && sortDirection === 'desc'"
-                                    (click)="SortCategories('Name', 'desc')" title="Sort Descending">▼</span>
-                            </span>
-                        </th>
-                        <th> Url Handle
-                            <span class="sort-arrows">
-                                <span class="sort-arrow"
-                                    [class.active]="sortBy === 'URLHandle' && sortDirection === 'asc'"
-                                    (click)="SortCategories('URLHandle', 'asc')" title="Sort Ascending">▲</span>
-                                <span class="sort-arrow"
-                                    [class.active]="sortBy === 'URLHandle' && sortDirection === 'desc'"
-                                    (click)="SortCategories('URLHandle', 'desc')" title="Sort Descending">▼</span>
-                            </span>
-                        </th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr *ngFor="let category of categorieslist">
-                        <!-- <td>{{category.id}}</td> -->
-                        <td>{{category.name}}</td>
-                        <td>{{category.urlHandle}}</td>
-                        <td><a class="btn btn-primary" [routerLink]="['/admin/categories', category.id]">Edit</a></td>
-                    </tr>
-                </tbody>
-            </table>
-            <div class="pagination">
-                <nav aria-label="Page navigation example">
-                    <ul class="pagination">
-                        <li class="page-item" style="cursor: pointer;" [class.disabled]="currentPage === 1"><a
-                                class="page-link" (click)="PreviousPage()">Previous</a></li>
-                        <li class="page-item" style="cursor: pointer;" *ngFor="let page of getPages()"
-                            [class.active]="currentPage === page">
-                            <a class="page-link" (click)="GoToPage(page)">{{page}}</a>
-                        </li>
-                        <li class="page-item" style="cursor: pointer;" [class.disabled]="currentPage === totalPages"><a
-                                class="page-link" (click)="NextPage()">Next</a></li>
-                    </ul>
-                </nav>
-            </div>
-        </div>
-    </div>
-</ng-container>

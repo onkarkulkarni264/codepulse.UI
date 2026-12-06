@@ -11,7 +11,7 @@ import { updatecategoryrequest } from '../Models/update-category-request.model';
 })
 
 export class CategoryService {
-  private apiUrl = environment.apibaseurl;
+  private apiUrl = environment.apibaseurl.replace(/\/+$/, '');
 
   constructor(private http: HttpClient) {
   }

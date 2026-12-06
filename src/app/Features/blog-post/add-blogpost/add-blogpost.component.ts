@@ -14,14 +14,21 @@ import { ImageService } from 'src/app/Shared/Components/image-selector/image.ser
   styleUrls: ['./add-blogpost.component.css']
 })
 export class AddBlogpostComponent implements OnInit, OnDestroy {
-
-  model : AddBlogPost;
+  model: AddBlogPost;
   isImageSelectorOpen: boolean = false;
+  urlHandleManuallyEdited: boolean = false;
+  isSubmitting: boolean = false;
+  validationError: string = '';
   categories$?: Observable<Category[]>;
-  imageSelectorSubscription?: Subscription; 
-  constructor(private blogpostservice: BlogPostService, private router: Router, private toastr: ToastrService,
-              private categoryservice: CategoryService, private imageService: ImageService) 
-  {
+  imageSelectorSubscription?: Subscription;
+
+  constructor(
+    private blogpostservice: BlogPostService,
+    private router: Router,
+    private toastr: ToastrService,
+    private categoryservice: CategoryService,
+    private imageService: ImageService
+  ) {
     this.model = {
       Title: '',
       ShortDescription: '',
@@ -34,31 +41,76 @@ export class AddBlogpostComponent implements OnInit, OnDestroy {
       Categories: []
     };
   }
+
   ngOnInit(): void {
     this.categories$ = this.categoryservice.getallcategories();
     this.imageSelectorSubscription = this.imageService.onSelectImage().subscribe({
-          next: (image) => {
-            if(this.model) {
-              this.model.FeaturedImageURL = image.url;
-              this.closeImageSelector();
-            }
-          }
-        });
-  }
-  onformSubmit () : void {
-     this.blogpostservice.createBlogPost(this.model).subscribe({
-      next: (response) => {
-        this.router.navigateByUrl('/admin/blogposts');
-        this.toastr.success('Blog Post Added successfully!');
+      next: (image) => {
+        if (this.model && image.url) {
+          this.model.FeaturedImageURL = image.url;
+          this.closeImageSelector();
+        }
       }
-     });
+    });
   }
-  openImageSelector() : void {
+
+  onTitleChange(title: string): void {
+    this.model.Title = title;
+    if (!this.urlHandleManuallyEdited) {
+      this.model.URLHandle = this.slugify(title);
+    }
+  }
+
+  onUrlHandleInput(value: string): void {
+    this.model.URLHandle = value;
+    this.urlHandleManuallyEdited = value.trim().length > 0;
+  }
+
+  private slugify(text: string): string {
+    return text
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9\s-]/g, '')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-');
+  }
+
+  onformSubmit(): void {
+    this.validationError = '';
+
+    if (
+      !this.model.Title.trim() ||
+      !this.model.URLHandle.trim() ||
+      !this.model.ShortDescription.trim() ||
+      !this.model.Content.trim() ||
+      !this.model.Auther.trim()
+    ) {
+      this.validationError = 'Please fill in Title, URL Handle, Short Description, Content, and Author.';
+      return;
+    }
+
+    this.isSubmitting = true;
+    this.blogpostservice.createBlogPost(this.model).subscribe({
+      next: () => {
+        this.isSubmitting = false;
+        this.toastr.success('Blog Post added successfully!');
+        this.router.navigateByUrl('/admin/blogposts');
+      },
+      error: () => {
+        this.isSubmitting = false;
+        this.toastr.error('Failed to add blog post. Please check all fields.');
+      }
+    });
+  }
+
+  openImageSelector(): void {
     this.isImageSelectorOpen = true;
   }
-  closeImageSelector() : void {
+
+  closeImageSelector(): void {
     this.isImageSelectorOpen = false;
   }
+
   ngOnDestroy(): void {
     this.imageSelectorSubscription?.unsubscribe();
   }

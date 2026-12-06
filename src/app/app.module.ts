@@ -20,12 +20,15 @@ import { ImageSelectorComponent } from './Shared/Components/image-selector/image
 import { HomeComponent } from './Features/Public/home/home.component';
 import { BlogDetailsComponent } from './Features/Public/blog-details/blog-details.component';
 import { LoginComponent } from './Features/Auth/login/login.component';
+import { RegisterComponent } from './Features/Auth/register/register.component';
+import { FooterComponent } from './Core/Components/footer/footer.component';
 import { AuthInterceptor } from './Core/Interceptors/auth.interceptor';
 
 @NgModule({
   declarations: [
     AppComponent,
     NavbarComponent,
+    FooterComponent,
     CategoryListComponent,
     AddCatagoryComponent,
     EditCategoryComponent,
@@ -35,7 +38,8 @@ import { AuthInterceptor } from './Core/Interceptors/auth.interceptor';
     ImageSelectorComponent,
     HomeComponent,
     BlogDetailsComponent,
-    LoginComponent
+    LoginComponent,
+    RegisterComponent
   ],
   imports: [
     BrowserModule,

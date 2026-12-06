@@ -1,37 +1,73 @@
-<nav class="navbar navbar-expand-lg bg-body-tertiary mb-3" style="position: fixed; top: 0; width: 100%; z-index: 1000;">
+<nav class="navbar navbar-expand-lg bg-white border-bottom fixed-top">
   <div class="container">
-    <a class="navbar-brand" href="#">CodePulse</a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+    <a class="navbar-brand fw-bold text-primary d-flex align-items-center gap-2" [routerLink]="['/']">
+      <span class="brand-mark d-inline-flex align-items-center justify-content-center rounded bg-primary text-white">
+        <i class="bi bi-code-slash"></i>
+      </span>
+      <span>CodePulse</span>
+    </a>
+
+    <button
+      class="navbar-toggler"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#navbarSupportedContent"
+      aria-controls="navbarSupportedContent"
+      aria-expanded="false"
+      aria-label="Toggle navigation"
+    >
       <span class="navbar-toggler-icon"></span>
     </button>
+
     <div class="collapse navbar-collapse" id="navbarSupportedContent">
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
         <li class="nav-item">
-          <a class="nav-link active" aria-current="page" href="#">Home</a>
-        </li>
-        <ng-container *ngIf="user != undefined && user.role.includes('Writer')">
-        <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-            Admin
+          <a
+            class="nav-link"
+            [routerLink]="['/']"
+            routerLinkActive="active text-primary fw-medium"
+            [routerLinkActiveOptions]="{ exact: true }"
+          >
+            Home
           </a>
-          <ul class="dropdown-menu">
-            <li><a class="dropdown-item" [routerLink]="['/admin/addcatagories']">Categories</a></li>
-            
-            <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" [routerLink]="['/admin/blogposts']">BlogPosts</a></li>
-          </ul>
         </li>
+
+        <ng-container *ngIf="user !== undefined && user.role.includes('Writer')">
+          <li class="nav-item dropdown">
+            <a
+              class="nav-link dropdown-toggle"
+              href="#"
+              role="button"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+            >
+              Admin
+            </a>
+            <ul class="dropdown-menu">
+              <li>
+                <a class="dropdown-item" [routerLink]="['/admin/blogposts']">Blog Posts</a>
+              </li>
+              <li><hr class="dropdown-divider" /></li>
+              <li>
+                <a class="dropdown-item" [routerLink]="['/admin/addcatagories']">Categories</a>
+              </li>
+            </ul>
+          </li>
         </ng-container>
       </ul>
-    </div>
-    <div class="d-flex">
-      <ng-container *ngIf="user === undefined; else showlogout">
-        <a  [routerLink]="['/login']" class="btn btn-primary">Login</a>
-      </ng-container>
-      <ng-template #showlogout>
-        <span class="navbar-text me-3">{{ user?.email }}</span>
-        <button class="btn btn-danger" (click)="onLogout()">Logout</button>
-      </ng-template>
+
+      <div class="d-flex align-items-center gap-2">
+        <ng-container *ngIf="user === undefined; else showLogout">
+          <a [routerLink]="['/login']" class="btn btn-outline-primary btn-sm px-3">Sign In</a>
+          <a [routerLink]="['/register']" class="btn btn-primary btn-sm px-3">Register</a>
+        </ng-container>
+        <ng-template #showLogout>
+          <span class="text-muted small me-2 d-none d-md-inline">
+            <i class="bi bi-person-circle me-1 text-primary"></i>{{ user?.email }}
+          </span>
+          <button class="btn btn-outline-secondary btn-sm" (click)="onLogout()">Logout</button>
+        </ng-template>
+      </div>
     </div>
   </div>
 </nav>

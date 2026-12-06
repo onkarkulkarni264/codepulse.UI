@@ -8,6 +8,7 @@ import { environment } from 'src/environments/environment';
   providedIn: 'root'
 })
 export class ImageService {
+  private readonly baseUrl = environment.apibaseurl.replace(/\/+$/, '');
   selectedImage : BehaviorSubject<BlogImage> = new BehaviorSubject<BlogImage>({
     id: '',
     filename: '',
@@ -19,7 +20,7 @@ export class ImageService {
   constructor(private http : HttpClient) { }
 
   GetAllImages() : Observable<BlogImage[]> {
-    return this.http.get<BlogImage[]>(`${environment.apibaseurl}/api/images`);
+    return this.http.get<BlogImage[]>(`${this.baseUrl}/api/images`);
   }
 
   UploadImage(file: File, filename: string, title: string) :Observable<BlogImage> {
@@ -28,7 +29,7 @@ export class ImageService {
     formData.append('filename', filename);
     formData.append('title', title);
 
-    return this.http.post<BlogImage>(`${environment.apibaseurl}/api/images`, formData);
+    return this.http.post<BlogImage>(`${this.baseUrl}/api/images`, formData);
   }
   SelectImage(image: BlogImage) : void {
     this.selectedImage.next(image);

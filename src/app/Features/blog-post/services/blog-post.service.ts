@@ -5,19 +5,29 @@ import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { BlogPost } from '../models/blog-post.model';
 import { UpdateBlogPost } from '../models/update-blog-post.model';
+import { BlogComment, BlogPostStats, LikeResponse } from '../models/blog-engagement.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class BlogPostService {
+  private readonly baseUrl = environment.apibaseurl.replace(/\/+$/, '');
 
-  constructor(private http: HttpClient) {
+  constructor(private http: HttpClient) {}
 
-  }
   createBlogPost(data: AddBlogPost): Observable<BlogPost> {
-    return this.http.post<BlogPost>(`${environment.apibaseurl}/api/blogposts?addAuth=true`, data);
+    return this.http.post<BlogPost>(`${this.baseUrl}/api/blogposts?addAuth=true`, data);
   }
-  getAllBlogPosts(searchText?: string, sortBy?: string, sortDirection?: string, pageNumber?: number, pageSize?: number): Observable<BlogPost[]> {
+
+  getAllBlogPosts(
+    searchText?: string,
+    sortBy?: string,
+    sortDirection?: string,
+    pageNumber?: number,
+    pageSize?: number,
+    category?: string,
+    includeHidden: boolean = false
+  ): Observable<BlogPost[]> {
     let httpParams = new HttpParams();
     if (searchText && searchText.trim() !== '') {
       httpParams = httpParams.set('SearchText', searchText.trim());
@@ -34,27 +44,83 @@ export class BlogPostService {
     if (pageSize) {
       httpParams = httpParams.set('PageSize', pageSize);
     }
-    return this.http.get<BlogPost[]>(`${environment.apibaseurl}/api/blogposts`, { params: httpParams });
+    if (category && category.trim() !== '') {
+      httpParams = httpParams.set('category', category.trim());
+    }
+    if (includeHidden) {
+      httpParams = httpParams.set('includeHidden', 'true');
+      httpParams = httpParams.set('addAuth', 'true');
+    }
+    return this.http.get<BlogPost[]>(`${this.baseUrl}/api/blogposts`, { params: httpParams });
   }
-  getBlogPostCount(searchText?: string): Observable<number> {
+
+  getBlogPostCount(
+    searchText?: string,
+    category?: string,
+    includeHidden: boolean = false
+  ): Observable<number> {
     let httpParams = new HttpParams();
     if (searchText && searchText.trim() !== '') {
       httpParams = httpParams.set('SearchText', searchText.trim());
     }
-    return this.http.get<number>(`${environment.apibaseurl}/api/blogposts/count`, { params: httpParams });
+    if (category && category.trim() !== '') {
+      httpParams = httpParams.set('category', category.trim());
+    }
+    if (includeHidden) {
+      httpParams = httpParams.set('includeHidden', 'true');
+      httpParams = httpParams.set('addAuth', 'true');
+    }
+    return this.http.get<number>(`${this.baseUrl}/api/blogposts/count`, { params: httpParams });
   }
+
+  getBlogPostStats(): Observable<BlogPostStats> {
+    return this.http.get<BlogPostStats>(`${this.baseUrl}/api/blogposts/stats?addAuth=true`);
+  }
+
   getAllBlogPostById(id: string): Observable<BlogPost> {
-    var response = this.http.get<BlogPost>(`${environment.apibaseurl}/api/blogposts/${id}`);
-    return response;
+    return this.http.get<BlogPost>(`${this.baseUrl}/api/blogposts/${id}`);
   }
+
   updateBlogPostById(id: string, updatedBlogPost: UpdateBlogPost): Observable<BlogPost> {
-    return this.http.put<BlogPost>(`${environment.apibaseurl}/api/blogposts/${id}?addAuth=true`, updatedBlogPost);
+    return this.http.put<BlogPost>(`${this.baseUrl}/api/blogposts/${id}?addAuth=true`, updatedBlogPost);
   }
+
   deleteBlogPost(id: string): Observable<BlogPost[]> {
-    return this.http.delete<BlogPost[]>(`${environment.apibaseurl}/api/blogposts/${id}?addAuth=true`);
+    return this.http.delete<BlogPost[]>(`${this.baseUrl}/api/blogposts/${id}?addAuth=true`);
   }
+
   getBlogPostByurlHandle(urlHandle: string): Observable<BlogPost> {
-    var response = this.http.get<BlogPost>(`${environment.apibaseurl}/api/blogposts/${urlHandle}?addAuth=true`);
-    return response;
+    return this.http.get<BlogPost>(`${this.baseUrl}/api/blogposts/${urlHandle}?addAuth=true`);
+  }
+
+  getRelatedPosts(urlHandle: string, count: number = 3): Observable<BlogPost[]> {
+    return this.http.get<BlogPost[]>(`${this.baseUrl}/api/blogposts/${urlHandle}/related`, {
+      params: new HttpParams().set('count', count)
+    });
+  }
+
+  incrementViewCount(id: string): Observable<{ viewCount: number }> {
+    return this.http.post<{ viewCount: number }>(`${this.baseUrl}/api/blogposts/${id}/view`, {});
+  }
+
+  toggleLike(id: string): Observable<LikeResponse> {
+    return this.http.post<LikeResponse>(`${this.baseUrl}/api/blogposts/${id}/like?addAuth=true`, {});
+  }
+
+  getComments(blogPostId: string): Observable<BlogComment[]> {
+    return this.http.get<BlogComment[]>(`${this.baseUrl}/api/blogposts/${blogPostId}/comments`);
+  }
+
+  addComment(blogPostId: string, description: string): Observable<BlogComment> {
+    return this.http.post<BlogComment>(
+      `${this.baseUrl}/api/blogposts/${blogPostId}/comments?addAuth=true`,
+      { description }
+    );
+  }
+
+  deleteComment(blogPostId: string, commentId: string): Observable<void> {
+    return this.http.delete<void>(
+      `${this.baseUrl}/api/blogposts/${blogPostId}/comments/${commentId}?addAuth=true`
+    );
   }
 }
