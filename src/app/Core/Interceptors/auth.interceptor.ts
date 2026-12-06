@@ -14,8 +14,7 @@ export class AuthInterceptor implements HttpInterceptor {
   constructor(private cookieService: CookieService) { }
 
   intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
-    if (request.url.includes('addAuth=true')) {
-      //debugger;
+    if (request.urlWithParams.includes('addAuth=true')) {
       const token = this.cookieService.get('Authorization');
       if (token) {
         request = request.clone({
