@@ -27,6 +27,7 @@ import { WritePostComponent } from './Features/blog-post/write-post/write-post.c
 import { MyPostsComponent } from './Features/blog-post/my-posts/my-posts.component';
 import { AuthorProfileComponent } from './Features/blog-post/author-profile/author-profile.component';
 import { PasswordInputComponent } from './Shared/Components/password-input/password-input.component';
+import { ReviewQueueComponent } from './Features/blog-post/review-queue/review-queue.component';
 
 @NgModule({
   declarations: [
@@ -47,7 +48,8 @@ import { PasswordInputComponent } from './Shared/Components/password-input/passw
     WritePostComponent,
     MyPostsComponent,
     AuthorProfileComponent,
-    PasswordInputComponent
+    PasswordInputComponent,
+    ReviewQueueComponent
   ],
   imports: [
     BrowserModule,

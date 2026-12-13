@@ -121,9 +121,20 @@
               <td>
                 <span
                   class="badge rounded-pill"
-                  [ngClass]="blogpost.isVisible ? 'badge-category' : 'badge-draft'"
+                  [ngClass]="{
+                    'badge-category': blogpost.status === 2 || (blogpost.status === undefined && blogpost.isVisible),
+                    'bg-warning text-dark': blogpost.status === 1,
+                    'bg-danger text-white': blogpost.status === 3,
+                    'badge-draft': blogpost.status === 0 || (blogpost.status === undefined && !blogpost.isVisible)
+                  }"
                 >
-                  {{ blogpost.isVisible ? 'Published' : 'Draft' }}
+                  {{
+                    blogpost.status === 1 ? 'Pending Review' :
+                    blogpost.status === 2 ? 'Published' :
+                    blogpost.status === 3 ? 'Rejected' :
+                    blogpost.status === 0 ? 'Draft' :
+                    (blogpost.isVisible ? 'Published' : 'Draft')
+                  }}
                 </span>
               </td>
               <td>

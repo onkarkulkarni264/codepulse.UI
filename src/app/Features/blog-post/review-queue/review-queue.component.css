@@ -1,0 +1,8 @@
+.smaller {
+  font-size: 0.78rem;
+}
+
+.preview-cover {
+  max-height: 240px;
+  object-fit: cover;
+}

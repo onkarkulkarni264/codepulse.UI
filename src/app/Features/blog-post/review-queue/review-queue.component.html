@@ -1,0 +1,184 @@
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <h1 class="h3 fw-bold text-dark mb-1">Review Queue</h1>
+      <p class="text-muted small mb-0">Approve or reject reader-submitted articles before they appear publicly.</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">
+        {{ totalCount }} pending
+      </span>
+      <a routerLink="/admin/blogposts" class="btn btn-outline-primary btn-sm">
+        All Blog Posts
+      </a>
+    </div>
+  </div>
+
+  <div *ngIf="isLoading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-2 text-muted small">Loading pending posts...</p>
+  </div>
+
+  <div *ngIf="error && !isLoading" class="alert alert-danger alert-dismissible fade show" role="alert">
+    {{ error }}
+    <button type="button" class="btn-close" (click)="error = ''"></button>
+  </div>
+
+  <div *ngIf="!isLoading && posts.length === 0 && !error" class="card border shadow-sm text-center py-5">
+    <div class="card-body">
+      <i class="bi bi-check2-circle text-primary" style="font-size: 2.5rem;"></i>
+      <h2 class="h5 mt-3 mb-1">All caught up!</h2>
+      <p class="text-muted small mb-0">There are no posts waiting for review.</p>
+    </div>
+  </div>
+
+  <div *ngIf="!isLoading && posts.length > 0" class="card border shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Article</th>
+            <th style="width: 170px;">Categories</th>
+            <th style="width: 130px;">Submitted</th>
+            <th style="width: 240px;" class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <ng-container *ngFor="let post of posts">
+            <tr>
+              <td>
+                <div class="fw-semibold text-dark">{{ post.title }}</div>
+                <div class="text-muted small">{{ post.shortDescription }}</div>
+                <div class="text-muted smaller mt-1">
+                  <span class="me-2">Slug: <code>{{ post.urlHandle }}</code></span>
+                  <a *ngIf="post.authorId" [routerLink]="['/author', post.authorId]" class="text-primary text-decoration-none">
+                    View Author
+                  </a>
+                </div>
+              </td>
+              <td>
+                <div class="d-flex flex-wrap gap-1">
+                  <span *ngFor="let cat of post.categories" class="badge bg-primary-subtle text-primary">
+                    {{ cat.name }}
+                  </span>
+                </div>
+              </td>
+              <td class="small text-muted text-nowrap">
+                {{ post.publishedDate | date: 'MMM d, yyyy' }}
+              </td>
+              <td class="text-end text-nowrap">
+                <div class="btn-group btn-group-sm" role="group">
+                  <button
+                    type="button"
+                    class="btn btn-outline-secondary"
+                    (click)="togglePreview(post)"
+                    [disabled]="processingPostId === post.id"
+                  >
+                    {{ previewPost?.id === post.id ? 'Hide' : 'Preview' }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    (click)="approvePost(post)"
+                    [disabled]="processingPostId === post.id"
+                  >
+                    <span *ngIf="processingPostId === post.id" class="spinner-border spinner-border-sm me-1"></span>
+                    Approve
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-outline-danger"
+                    (click)="openRejectForm(post)"
+                    [disabled]="processingPostId === post.id"
+                  >
+                    Reject
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <tr *ngIf="rejectingPostId === post.id" class="table-light">
+              <td colspan="4" class="p-3">
+                <div class="d-flex flex-column flex-md-row gap-2 align-items-md-center">
+                  <input
+                    type="text"
+                    class="form-control form-control-sm"
+                    placeholder="Enter reason for rejection (sent to author via email)..."
+                    [(ngModel)]="rejectionReason"
+                    maxlength="500"
+                  />
+                  <div class="d-flex gap-2 flex-shrink-0">
+                    <button
+                      type="button"
+                      class="btn btn-danger btn-sm"
+                      (click)="confirmReject(post)"
+                      [disabled]="processingPostId === post.id"
+                    >
+                      Confirm Reject
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary btn-sm"
+                      (click)="cancelReject()"
+                      [disabled]="processingPostId === post.id"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              </td>
+            </tr>
+
+            <tr *ngIf="previewPost?.id === post.id" class="bg-light">
+              <td colspan="4" class="p-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="fw-semibold text-primary">Article Preview</span>
+                  <button type="button" class="btn-close" aria-label="Close preview" (click)="previewPost = null"></button>
+                </div>
+                <img
+                  *ngIf="post.featuredImageURL"
+                  [src]="post.featuredImageURL"
+                  [alt]="post.title"
+                  class="img-fluid rounded mb-3 preview-cover"
+                />
+                <div class="markdown-preview bg-white border rounded p-3">
+                  <markdown [data]="post.content"></markdown>
+                </div>
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div *ngIf="!isLoading && posts.length > 0" class="row mt-4 align-items-center">
+    <div class="col-md-6">
+      <small class="text-muted">
+        Showing {{ (pageNumber - 1) * pageSize + 1 }} to
+        {{ Math.min(pageNumber * pageSize, totalCount) }} of {{ totalCount }} pending posts
+      </small>
+    </div>
+    <div class="col-md-6">
+      <nav aria-label="Review queue pagination">
+        <ul class="pagination pagination-sm justify-content-end mb-0">
+          <li class="page-item" [class.disabled]="!hasPreviousPage">
+            <a class="page-link" href="#" (click)="$event.preventDefault(); previousPage()" [attr.aria-disabled]="!hasPreviousPage">
+              Previous
+            </a>
+          </li>
+          <li class="page-item active">
+            <span class="page-link">{{ pageNumber }}</span>
+          </li>
+          <li class="page-item" [class.disabled]="!hasMorePages">
+            <a class="page-link" href="#" (click)="$event.preventDefault(); nextPage()" [attr.aria-disabled]="!hasMorePages">
+              Next
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</div>

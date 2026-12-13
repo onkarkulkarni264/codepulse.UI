@@ -56,6 +56,20 @@ export class BlogPostService {
     return this.http.get<PaginatedBlogPostResponse>(`${this.baseUrl}/api/blogposts/my-posts?addAuth=true`, { params });
   }
 
+  getReviewQueue(pageNumber: number = 1, pageSize: number = 10): Observable<PaginatedBlogPostResponse> {
+    const params = new HttpParams()
+      .set('pageNumber', pageNumber)
+      .set('pageSize', pageSize);
+    return this.http.get<PaginatedBlogPostResponse>(`${this.baseUrl}/api/admin/review-queue?addAuth=true`, { params });
+  }
+
+  reviewPost(id: string, approved: boolean, rejectionReason: string = ''): Observable<{ message: string; post: BlogPost }> {
+    return this.http.put<{ message: string; post: BlogPost }>(
+      `${this.baseUrl}/api/admin/posts/${id}/review?addAuth=true`,
+      { approved, rejectionReason }
+    );
+  }
+
   getAllBlogPosts(
     searchText?: string,
     sortBy?: string,

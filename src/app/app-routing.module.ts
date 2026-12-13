@@ -14,6 +14,7 @@ import { authGuard, readerGuard } from './Features/Auth/Guards/auth.guard';
 import { WritePostComponent } from './Features/blog-post/write-post/write-post.component';
 import { MyPostsComponent } from './Features/blog-post/my-posts/my-posts.component';
 import { AuthorProfileComponent } from './Features/blog-post/author-profile/author-profile.component';
+import { ReviewQueueComponent } from './Features/blog-post/review-queue/review-queue.component';
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -26,6 +27,7 @@ const routes: Routes = [
   { path: 'admin/addcatagories/add', component: AddCatagoryComponent, canActivate: [authGuard] },
   { path: 'admin/categories/:id', component: EditCategoryComponent, canActivate: [authGuard] },
   { path: 'admin/blogposts', component: BlogpostListComponent, canActivate: [authGuard] },
+  { path: 'admin/review-queue', component: ReviewQueueComponent, canActivate: [authGuard] },
   { path: 'admin/blogposts/add', component: AddBlogpostComponent, canActivate: [authGuard] },
   { path: 'admin/blogposts/:id', component: EditBlogpostComponent, canActivate: [authGuard] },
   { path: 'login', component: LoginComponent },
