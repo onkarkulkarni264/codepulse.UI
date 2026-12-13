@@ -16,7 +16,15 @@ export class BlogPostService {
   constructor(private http: HttpClient) {}
 
   createBlogPost(data: AddBlogPost): Observable<BlogPost> {
-    return this.http.post<BlogPost>(`${this.baseUrl}/api/blogposts?addAuth=true`, data);
+    const payload = {
+      Title: data.Title,
+      ShortDescription: data.ShortDescription,
+      Content: data.Content,
+      FeaturedImageURL: data.FeaturedImageURL || '',
+      URLHandle: data.URLHandle,
+      CategoryIds: data.Categories ?? []
+    };
+    return this.http.post<BlogPost>(`${this.baseUrl}/api/blogposts?addAuth=true`, payload);
   }
 
   createReaderPost(data: {
@@ -111,7 +119,15 @@ export class BlogPostService {
   }
 
   updateBlogPostById(id: string, updatedBlogPost: UpdateBlogPost): Observable<BlogPost> {
-    return this.http.put<BlogPost>(`${this.baseUrl}/api/blogposts/${id}?addAuth=true`, updatedBlogPost);
+    const payload = {
+      Title: updatedBlogPost.Title,
+      ShortDescription: updatedBlogPost.ShortDescription,
+      Content: updatedBlogPost.Content,
+      FeaturedImageURL: updatedBlogPost.FeaturedImageURL || '',
+      URLHandle: updatedBlogPost.URLHandle,
+      CategoryIds: updatedBlogPost.Categories ?? []
+    };
+    return this.http.put<BlogPost>(`${this.baseUrl}/api/blogposts/${id}?addAuth=true`, payload);
   }
 
   deleteBlogPost(id: string): Observable<BlogPost[]> {
