@@ -22,6 +22,7 @@ export class BlogPostService {
       Content: data.Content,
       FeaturedImageURL: data.FeaturedImageURL || '',
       URLHandle: data.URLHandle,
+      IsVisible: data.IsVisible,
       CategoryIds: data.Categories ?? []
     };
     return this.http.post<BlogPost>(`${this.baseUrl}/api/blogposts?addAuth=true`, payload);
@@ -139,6 +140,7 @@ export class BlogPostService {
       Content: updatedBlogPost.Content,
       FeaturedImageURL: updatedBlogPost.FeaturedImageURL || '',
       URLHandle: updatedBlogPost.URLHandle,
+      IsVisible: updatedBlogPost.IsVisible,
       CategoryIds: updatedBlogPost.Categories ?? []
     };
     return this.http.put<BlogPost>(`${this.baseUrl}/api/blogposts/${id}?addAuth=true`, payload);

@@ -9,6 +9,7 @@ import { BlogPostService } from '../services/blog-post.service';
 import { ToastrService } from 'ngx-toastr';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ImageService } from 'src/app/Shared/Components/image-selector/image.service';
+import { AuthService } from '../../Auth/Services/auth.service';
 
 @Component({
   selector: 'app-edit-blogpost',
@@ -22,6 +23,7 @@ export class EditBlogpostComponent implements OnInit,OnDestroy  {
   selectedCategories? : string[];
   @ViewChild('deleteConfirmModal') deleteConfirmModal!: TemplateRef<any>;
   isImageSelectorOpen: boolean = false;
+  isReadOnlyReaderPost: boolean = false;
 
   routeSubscription? : Subscription;
   updateBlogPostSubscription? : Subscription;
@@ -35,7 +37,8 @@ export class EditBlogpostComponent implements OnInit,OnDestroy  {
               private router : Router,
               private modalService: NgbModal,
               private toastr: ToastrService,
-              private imageService: ImageService
+              private imageService: ImageService,
+              private authService: AuthService
             ) { }
 
   ngOnInit(): void {
@@ -49,6 +52,8 @@ export class EditBlogpostComponent implements OnInit,OnDestroy  {
             next: (response: BlogPost) => {
               this.model = response;
               this.selectedCategories = this.model.categories.map(c => c.id);
+              const currentUserId = this.authService.getCurrentUserId();
+              this.isReadOnlyReaderPost = !!response.authorId && !!currentUserId && response.authorId !== currentUserId;
             }
           });
         }
@@ -65,6 +70,10 @@ export class EditBlogpostComponent implements OnInit,OnDestroy  {
   }
 
   onformSubmit():void {
+    if (this.isReadOnlyReaderPost) {
+      this.toastr.warning('Admins can only approve or reject reader-submitted posts, not edit them.');
+      return;
+    }
     if(this.model && this.id) {
       var updateBlogPost : UpdateBlogPost = {
         Title: this.model.title,

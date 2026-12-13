@@ -8,6 +8,7 @@ import { environment } from 'src/environments/environment';
 import { User } from '../models/user.model';
 import { CookieService } from 'ngx-cookie-service';
 import { Router } from '@angular/router';
+import { jwtDecode } from 'jwt-decode';
 
 @Injectable({
   providedIn: 'root'
@@ -78,6 +79,22 @@ export class AuthService {
       return { email, role: role.split(',') };
     }
     return undefined;
+  }
+
+  getCurrentUserId(): string | null {
+    const rawToken = this.cookieService.get('Authorization');
+    if (!rawToken) return null;
+    try {
+      const decoded: any = jwtDecode(rawToken.replace('Bearer ', ''));
+      return (
+        decoded['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'] ??
+        decoded.nameid ??
+        decoded.sub ??
+        null
+      );
+    } catch {
+      return null;
+    }
   }
 
   logout(): void {

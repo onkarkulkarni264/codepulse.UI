@@ -5,6 +5,11 @@
   </div>
 
   <ng-container *ngIf="model">
+    <div *ngIf="isReadOnlyReaderPost" class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2" role="alert">
+      <span>This post was submitted by a reader. Admins can only approve or reject it, not edit its content.</span>
+      <a routerLink="/admin/review-queue" class="btn btn-sm btn-primary">Go to Review Queue</a>
+    </div>
+
     <div class="card border">
       <div class="card-body p-4">
         <form #form="ngForm" (ngSubmit)="onformSubmit()">
@@ -122,7 +127,8 @@
 
             <div class="col-12 pt-2 d-flex align-items-center">
               <div>
-                <button type="submit" class="btn btn-primary px-4">Save Changes</button>
+                <button *ngIf="!isReadOnlyReaderPost" type="submit" class="btn btn-primary px-4">Save Changes</button>
+                <a *ngIf="isReadOnlyReaderPost" routerLink="/admin/review-queue" class="btn btn-primary px-4">Review in Queue</a>
                 <button type="button" class="btn btn-outline-danger ms-2" (click)="deleteBlogPost(model.id)">
                   Delete
                 </button>

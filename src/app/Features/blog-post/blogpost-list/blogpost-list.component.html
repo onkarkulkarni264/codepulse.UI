@@ -149,7 +149,21 @@
                 <span title="Likes"><i class="bi bi-hand-thumbs-up me-1"></i>{{ blogpost.likesCount ?? 0 }}</span>
               </td>
               <td class="text-end text-nowrap">
-                <a [routerLink]="['/admin/blogposts', blogpost.id]" class="btn btn-sm btn-outline-primary">Edit</a>
+                <a
+                  *ngIf="blogpost.status === 1"
+                  [routerLink]="['/admin/review-queue']"
+                  class="btn btn-sm btn-warning text-dark"
+                >Review</a>
+                <a
+                  *ngIf="blogpost.status !== 1 && !isOtherUsersPost(blogpost)"
+                  [routerLink]="['/admin/blogposts', blogpost.id]"
+                  class="btn btn-sm btn-outline-primary"
+                >Edit</a>
+                <a
+                  *ngIf="blogpost.status !== 1 && isOtherUsersPost(blogpost)"
+                  [routerLink]="['/blog', blogpost.urlHandle]"
+                  class="btn btn-sm btn-outline-secondary"
+                >View</a>
                 <button
                   type="button"
                   (click)="deleteBlogPost(blogpost.id)"

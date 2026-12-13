@@ -5,6 +5,7 @@ import { BlogPost } from '../models/blog-post.model';
 import { BlogPostStats } from '../models/blog-engagement.model';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ToastrService } from 'ngx-toastr';
+import { AuthService } from '../../Auth/Services/auth.service';
 
 @Component({
   selector: 'app-blogpost-list',
@@ -23,16 +24,23 @@ export class BlogpostListComponent implements OnInit {
   totalPages: number = 0;
   currentPage: number = 1;
   pageSize: number = 5;
+  currentUserId: string | null = null;
 
   constructor(
     private blogPostservicse: BlogPostService,
     private modalService: NgbModal,
-    private toastr: ToastrService
+    private toastr: ToastrService,
+    private authService: AuthService
   ) {}
 
   ngOnInit(): void {
+    this.currentUserId = this.authService.getCurrentUserId();
     this.loadStats();
     this.loadPosts();
+  }
+
+  isOtherUsersPost(post: BlogPost): boolean {
+    return !!post.authorId && !!this.currentUserId && post.authorId !== this.currentUserId;
   }
 
   private loadStats(): void {
