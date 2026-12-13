@@ -10,11 +10,18 @@ import { HomeComponent } from './Features/Public/home/home.component';
 import { BlogDetailsComponent } from './Features/Public/blog-details/blog-details.component';
 import { LoginComponent } from './Features/Auth/login/login.component';
 import { RegisterComponent } from './Features/Auth/register/register.component';
-import { authGuard } from './Features/Auth/Guards/auth.guard';
+import { authGuard, readerGuard } from './Features/Auth/Guards/auth.guard';
+import { WritePostComponent } from './Features/blog-post/write-post/write-post.component';
+import { MyPostsComponent } from './Features/blog-post/my-posts/my-posts.component';
+import { AuthorProfileComponent } from './Features/blog-post/author-profile/author-profile.component';
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
   { path: 'blog/:urlHandle', component: BlogDetailsComponent },
+  { path: 'write', component: WritePostComponent, canActivate: [readerGuard] },
+  { path: 'write/:id', component: WritePostComponent, canActivate: [readerGuard] },
+  { path: 'my-posts', component: MyPostsComponent, canActivate: [readerGuard] },
+  { path: 'author/:id', component: AuthorProfileComponent },
   { path: 'admin/addcatagories', component: CategoryListComponent, canActivate: [authGuard] },
   { path: 'admin/addcatagories/add', component: AddCatagoryComponent, canActivate: [authGuard] },
   { path: 'admin/categories/:id', component: EditCategoryComponent, canActivate: [authGuard] },

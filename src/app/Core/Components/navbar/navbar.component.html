@@ -54,6 +54,12 @@
             </ul>
           </li>
         </ng-container>
+        <li class="nav-item" *ngIf="user !== undefined && user.role.includes('Reader')">
+          <a class="nav-link" routerLink="/write" routerLinkActive="active text-primary fw-medium">Write a post</a>
+        </li>
+        <li class="nav-item" *ngIf="user !== undefined && user.role.includes('Reader')">
+          <a class="nav-link" routerLink="/my-posts" routerLinkActive="active text-primary fw-medium">My Posts</a>
+        </li>
       </ul>
 
       <div class="d-flex align-items-center gap-2">

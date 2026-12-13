@@ -52,29 +52,27 @@
 
           <div class="mb-3">
             <label for="password" class="form-label small fw-medium">Password <span class="text-danger">*</span></label>
-            <input
-              type="password"
-              class="form-control"
-              id="password"
+            <app-password-input
+              inputId="password"
               name="password"
               required
               minlength="6"
               placeholder="At least 6 characters"
+              autocomplete="new-password"
               [(ngModel)]="model.password"
-            />
+            ></app-password-input>
           </div>
 
           <div class="mb-4">
             <label for="confirmPassword" class="form-label small fw-medium">Confirm Password <span class="text-danger">*</span></label>
-            <input
-              type="password"
-              class="form-control"
-              id="confirmPassword"
+            <app-password-input
+              inputId="confirmPassword"
               name="confirmPassword"
               required
               placeholder="Re-enter password"
+              autocomplete="new-password"
               [(ngModel)]="confirmPassword"
-            />
+            ></app-password-input>
           </div>
 
           <button type="submit" class="btn btn-primary w-100" [disabled]="isSubmitting">

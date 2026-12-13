@@ -1,0 +1,52 @@
+.profile-card {
+  background: white;
+  padding: 2rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.profile-card img {
+  border: 3px solid #007bff;
+}
+
+.bio {
+  font-style: italic;
+  color: #555;
+  margin: 1rem 0;
+}
+
+.posts-section {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.post-card {
+  background-color: #f8f9fa;
+  transition: all 0.3s ease;
+}
+
+.post-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+}
+
+.post-card h4 a {
+  font-weight: 600;
+  transition: color 0.3s ease;
+}
+
+.post-card h4 a:hover {
+  color: #007bff;
+}
+
+.post-stats span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pagination {
+  margin-top: 2rem;
+}

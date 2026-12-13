@@ -1,0 +1,136 @@
+<div class="container mt-4">
+  <!-- Page Header -->
+  <div class="row mb-4">
+    <div class="col">
+      <h1 class="display-6">My Posts</h1>
+      <p class="text-muted">Manage your published and draft articles</p>
+    </div>
+    <div class="col-auto">
+      <a routerLink="/write" class="btn btn-primary">
+        <i class="bi bi-pencil-square"></i> Write New Post
+      </a>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="text-center py-5">
+    <div class="spinner-border" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-2 text-muted">Loading your posts...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !isLoading" class="alert alert-danger alert-dismissible fade show" role="alert">
+    {{ error }}
+    <button type="button" class="btn-close" (click)="error = ''"></button>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!isLoading && posts.length === 0 && !error" class="text-center py-5">
+    <i class="bi bi-file-text" style="font-size: 3rem; color: #ccc;"></i>
+    <p class="mt-3 text-muted">You haven't written any posts yet.</p>
+    <a routerLink="/write" class="btn btn-primary mt-3">
+      <i class="bi bi-pencil-square"></i> Start Writing
+    </a>
+  </div>
+
+  <!-- Posts Table -->
+  <div *ngIf="!isLoading && posts.length > 0" class="table-responsive">
+    <table class="table table-hover">
+      <thead class="table-light">
+        <tr>
+          <th>Title</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th>Views</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let post of posts">
+          <td>
+            <strong>{{ post.title }}</strong>
+            <br>
+            <small class="text-muted">{{ post.shortDescription }}</small>
+          </td>
+          <td>
+            <span [class]="'badge ' + post.statusClass">
+              {{ post.statusLabel }}
+            </span>
+            <br>
+            <small *ngIf="post.status === 3" class="text-danger mt-1">
+              Reason: {{ post.rejectionReason || 'N/A' }}
+            </small>
+          </td>
+          <td>
+            <small class="text-muted">
+              {{ post.publishedDate | date: 'MMM d, yyyy' }}
+            </small>
+          </td>
+          <td>
+            <small class="text-muted">
+              <i class="bi bi-eye"></i> {{ post.viewCount || 0 }}
+            </small>
+          </td>
+          <td>
+            <div class="btn-group btn-group-sm" role="group">
+              <button 
+                type="button" 
+                class="btn btn-outline-primary"
+                (click)="editPost(post.id)"
+                title="Edit post">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button 
+                type="button" 
+                class="btn btn-outline-info"
+                (click)="viewPost(post.urlHandle)"
+                [disabled]="post.status !== 2"
+                title="View published post">
+                <i class="bi bi-eye"></i>
+              </button>
+              <button 
+                type="button" 
+                class="btn btn-outline-danger"
+                (click)="deletePost(post)"
+                [disabled]="!post.canDelete"
+                [title]="post.canDelete ? 'Delete post' : 'Can only delete draft or rejected posts'">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div *ngIf="!isLoading && posts.length > 0" class="row mt-4">
+    <div class="col-md-6">
+      <small class="text-muted">
+        Showing {{ (pageNumber - 1) * pageSize + 1 }} to 
+        {{ Math.min(pageNumber * pageSize, totalCount) }} of {{ totalCount }} posts
+      </small>
+    </div>
+    <div class="col-md-6">
+      <nav aria-label="Page navigation">
+        <ul class="pagination justify-content-end">
+          <li class="page-item" [class.disabled]="!hasPreviousPage">
+            <a class="page-link" href="#" (click)="$event.preventDefault(); previousPage()" [attr.aria-disabled]="!hasPreviousPage">
+              Previous
+            </a>
+          </li>
+          <li class="page-item active">
+            <span class="page-link">{{ pageNumber }}</span>
+          </li>
+          <li class="page-item" [class.disabled]="!hasMorePages">
+            <a class="page-link" href="#" (click)="$event.preventDefault(); nextPage()" [attr.aria-disabled]="!hasMorePages">
+              Next
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</div>

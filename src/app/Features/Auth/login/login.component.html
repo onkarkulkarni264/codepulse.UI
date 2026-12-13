@@ -25,14 +25,13 @@
           </div>
           <div class="mb-4">
             <label for="password" class="form-label small fw-medium">Password</label>
-            <input
-              type="password"
-              class="form-control"
-              id="password"
+            <app-password-input
+              inputId="password"
               name="password"
               placeholder="Enter your password"
+              autocomplete="current-password"
               [(ngModel)]="model.password"
-            />
+            ></app-password-input>
           </div>
           <button type="submit" class="btn btn-primary w-100" [disabled]="isSubmitting">
             <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2" role="status"></span>

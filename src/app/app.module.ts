@@ -23,6 +23,10 @@ import { LoginComponent } from './Features/Auth/login/login.component';
 import { RegisterComponent } from './Features/Auth/register/register.component';
 import { FooterComponent } from './Core/Components/footer/footer.component';
 import { AuthInterceptor } from './Core/Interceptors/auth.interceptor';
+import { WritePostComponent } from './Features/blog-post/write-post/write-post.component';
+import { MyPostsComponent } from './Features/blog-post/my-posts/my-posts.component';
+import { AuthorProfileComponent } from './Features/blog-post/author-profile/author-profile.component';
+import { PasswordInputComponent } from './Shared/Components/password-input/password-input.component';
 
 @NgModule({
   declarations: [
@@ -39,7 +43,11 @@ import { AuthInterceptor } from './Core/Interceptors/auth.interceptor';
     HomeComponent,
     BlogDetailsComponent,
     LoginComponent,
-    RegisterComponent
+    RegisterComponent,
+    WritePostComponent,
+    MyPostsComponent,
+    AuthorProfileComponent,
+    PasswordInputComponent
   ],
   imports: [
     BrowserModule,

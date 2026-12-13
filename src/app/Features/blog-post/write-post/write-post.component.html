@@ -1,0 +1,51 @@
+<main class="container py-5 write-post">
+  <div class="mb-4">
+    <a routerLink="/" class="small text-decoration-none">← Back to CodePulse</a>
+    <h1 class="h2 mt-3 mb-2">{{ editId ? 'Edit post' : 'Write a post' }}</h1>
+    <p class="text-muted mb-0">Your post will be reviewed before it appears publicly.</p>
+  </div>
+
+  <div *ngIf="isLoading" class="text-center py-4">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger" role="alert">{{ error }}</div>
+  <form *ngIf="!isLoading" (ngSubmit)="submit()" #postForm="ngForm" class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+      <div class="mb-3">
+        <label for="title" class="form-label">Title</label>
+        <input id="title" name="title" class="form-control" required maxlength="180"
+          [ngModel]="model.Title" (ngModelChange)="onTitleChange($event)" />
+      </div>
+      <div class="mb-3">
+        <label for="slug" class="form-label">URL handle</label>
+        <input id="slug" name="slug" class="form-control" required [(ngModel)]="model.URLHandle" />
+      </div>
+      <div class="mb-3">
+        <label for="summary" class="form-label">Short description</label>
+        <textarea id="summary" name="summary" class="form-control" rows="3" required maxlength="500"
+          [(ngModel)]="model.ShortDescription"></textarea>
+      </div>
+      <div class="mb-3">
+        <label for="content" class="form-label">Article content (Markdown)</label>
+        <textarea id="content" name="content" class="form-control font-monospace" rows="16" required
+          [(ngModel)]="model.Content"></textarea>
+      </div>
+      <div class="mb-3">
+        <label for="image" class="form-label">Featured image URL <span class="text-muted">(optional)</span></label>
+        <input id="image" name="image" type="url" class="form-control" [(ngModel)]="model.FeaturedImageURL" />
+      </div>
+      <div class="mb-4" *ngIf="categories$ | async as categories">
+        <label for="categories" class="form-label">Categories</label>
+        <select id="categories" name="categories" class="form-select" multiple [(ngModel)]="model.CategoryIds">
+          <option *ngFor="let category of categories" [ngValue]="category.id">{{ category.name }}</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" type="submit" [disabled]="isSubmitting || postForm.invalid">
+        {{ isSubmitting ? 'Submitting…' : (editId ? 'Save & resubmit' : 'Submit for review') }}
+      </button>
+    </div>
+  </form>
+</main>

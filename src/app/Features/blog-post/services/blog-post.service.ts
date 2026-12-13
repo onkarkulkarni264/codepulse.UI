@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { AddBlogPost } from '../models/add-blog-post.model';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import { BlogPost } from '../models/blog-post.model';
+import { BlogPost, PaginatedBlogPostResponse } from '../models/blog-post.model';
 import { UpdateBlogPost } from '../models/update-blog-post.model';
 import { BlogComment, BlogPostStats, LikeResponse } from '../models/blog-engagement.model';
 
@@ -17,6 +17,35 @@ export class BlogPostService {
 
   createBlogPost(data: AddBlogPost): Observable<BlogPost> {
     return this.http.post<BlogPost>(`${this.baseUrl}/api/blogposts?addAuth=true`, data);
+  }
+
+  createReaderPost(data: {
+    Title: string;
+    ShortDescription: string;
+    Content: string;
+    FeaturedImageURL: string;
+    URLHandle: string;
+    CategoryIds: string[];
+  }): Observable<BlogPost> {
+    return this.http.post<BlogPost>(`${this.baseUrl}/api/blogposts?addAuth=true`, data);
+  }
+
+  updateReaderPost(id: string, data: {
+    Title: string;
+    ShortDescription: string;
+    Content: string;
+    FeaturedImageURL: string;
+    URLHandle: string;
+    CategoryIds: string[];
+  }): Observable<BlogPost> {
+    return this.http.put<BlogPost>(`${this.baseUrl}/api/blogposts/${id}?addAuth=true`, data);
+  }
+
+  getMyPosts(pageNumber: number = 1, pageSize: number = 10): Observable<PaginatedBlogPostResponse> {
+    const params = new HttpParams()
+      .set('pageNumber', pageNumber)
+      .set('pageSize', pageSize);
+    return this.http.get<PaginatedBlogPostResponse>(`${this.baseUrl}/api/blogposts/my-posts?addAuth=true`, { params });
   }
 
   getAllBlogPosts(
@@ -121,6 +150,25 @@ export class BlogPostService {
   deleteComment(blogPostId: string, commentId: string): Observable<void> {
     return this.http.delete<void>(
       `${this.baseUrl}/api/blogposts/${blogPostId}/comments/${commentId}?addAuth=true`
+    );
+  }
+
+  getAuthorProfile(userId: string): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/api/userprofiles/${userId}`);
+  }
+
+  getAuthorPosts(
+    userId: string,
+    pageNumber: number = 1,
+    pageSize: number = 6
+  ): Observable<any> {
+    return this.http.get<any>(
+      `${this.baseUrl}/api/userprofiles/${userId}/posts`,
+      {
+        params: new HttpParams()
+          .set('pageNumber', pageNumber)
+          .set('pageSize', pageSize)
+      }
     );
   }
 }

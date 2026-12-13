@@ -1,0 +1,112 @@
+<div class="container mt-4">
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="text-center py-5">
+    <div class="spinner-border" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-2 text-muted">Loading author profile...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !isLoading" class="alert alert-danger alert-dismissible fade show" role="alert">
+    {{ error }}
+  </div>
+
+  <!-- Author Profile Section -->
+  <div *ngIf="profile && !isLoading" class="row mb-5">
+    <div class="col-md-4 text-center">
+      <div class="profile-card">
+        <img 
+          *ngIf="profile.avatar" 
+          [src]="profile.avatar" 
+          alt="Author avatar"
+          class="rounded-circle mb-3"
+          style="width: 150px; height: 150px; object-fit: cover;">
+        <div 
+          *ngIf="!profile.avatar" 
+          class="rounded-circle mb-3 bg-light d-inline-flex align-items-center justify-content-center"
+          style="width: 150px; height: 150px;">
+          <i class="bi bi-person-fill" style="font-size: 3rem; color: #ccc;"></i>
+        </div>
+
+        <h2 class="mb-1">
+          {{ profile.firstName }}
+          <span *ngIf="profile.lastName">{{ profile.lastName }}</span>
+        </h2>
+
+        <p class="text-muted mb-3">
+          <i class="bi bi-pencil-square"></i>
+          {{ profile.publishedPostCount }} Published Article<span *ngIf="profile.publishedPostCount !== 1">s</span>
+        </p>
+
+        <p class="bio" *ngIf="profile.bio">{{ profile.bio }}</p>
+
+        <small class="text-muted">
+          <i class="bi bi-calendar"></i>
+          Joined {{ profile.createdAt | date: 'MMMM yyyy' }}
+        </small>
+      </div>
+    </div>
+
+    <!-- Author Posts Section -->
+    <div class="col-md-8">
+      <div class="posts-section">
+        <h3 class="mb-4">Published Articles</h3>
+
+        <div *ngIf="posts.length === 0 && !isLoading" class="text-center py-5 text-muted">
+          <i class="bi bi-file-text" style="font-size: 2rem;"></i>
+          <p class="mt-2">No published articles yet</p>
+        </div>
+
+        <div *ngFor="let post of posts" class="post-card mb-4 p-3 border rounded">
+          <h4 class="mb-2">
+            <a [routerLink]="['/blog', post.urlHandle]" class="text-decoration-none text-dark">
+              {{ post.title }}
+            </a>
+          </h4>
+          <p class="text-muted small mb-2">
+            {{ post.publishedDate | date: 'MMM d, yyyy' }}
+          </p>
+          <p class="mb-3">{{ post.shortDescription }}</p>
+          <div class="d-flex justify-content-between align-items-center">
+            <div class="post-stats">
+              <span class="me-3">
+                <i class="bi bi-eye"></i> {{ post.viewCount || 0 }} views
+              </span>
+              <span class="me-3">
+                <i class="bi bi-hand-thumbs-up"></i> {{ post.likesCount || 0 }} likes
+              </span>
+              <span>
+                <i class="bi bi-chat"></i> {{ post.commentsCount || 0 }} comments
+              </span>
+            </div>
+            <a [routerLink]="['/blog', post.urlHandle]" class="btn btn-sm btn-outline-primary">
+              Read More
+            </a>
+          </div>
+        </div>
+
+        <!-- Pagination -->
+        <div *ngIf="posts.length > 0" class="mt-4">
+          <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+              <li class="page-item" [class.disabled]="!hasPreviousPage">
+                <a class="page-link" href="#" (click)="$event.preventDefault(); previousPage()" [attr.aria-disabled]="!hasPreviousPage">
+                  Previous
+                </a>
+              </li>
+              <li class="page-item active">
+                <span class="page-link">{{ pageNumber }}</span>
+              </li>
+              <li class="page-item" [class.disabled]="!hasMorePages">
+                <a class="page-link" href="#" (click)="$event.preventDefault(); nextPage()" [attr.aria-disabled]="!hasMorePages">
+                  Next
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
